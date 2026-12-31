@@ -5,7 +5,7 @@ import { findeGleiche, KATALOG, vereinfache, warumNicht, type KategorieId, type 
 
 export const ZIEL = 30
 
-const eintragId = (woche: Tag, pflanzeId: string) => `${woche}|${pflanzeId}`
+export const eintragId = (woche: Tag, pflanzeId: string) => `${woche}|${pflanzeId}`
 
 export function allePflanzen(eigene: EigenePflanze[]): Pflanze[] {
   return [...KATALOG, ...eigene.map((p) => ({ ...p, auch: [] }))].sort((a, b) => a.name.localeCompare(b.name, 'de'))

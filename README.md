@@ -30,12 +30,11 @@ Einmalig nötig: im Repository unter Settings, Pages als Source „GitHub Action
 - `src/daten/serie.ts`: beste Woche und Wochenserie
 - `src/daten/abzeichen.ts`: Abzeichen mit Bedingung und Bild
 - `src/daten/einstellungen.ts`: Einstellungen, gespeichert im `localStorage`
+- `src/daten/sicherung.ts`: Sicherung erstellen, prüfen und wiederherstellen
 - `src/daten/db.ts`: Datenbank (IndexedDB mit Dexie)
 - `src/seiten`: die vier Seiten
 - `src/stil.css`: Farben und Schrift
 
 ## Später
 
-- Mischungen mit einem Tipp eintragen, z. B. TK-Gemüsemix
-- Ideen für fehlende Pflanzen
-- Export
+- Export: Sicherung als Datei und Wiederherstellen

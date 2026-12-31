@@ -16,6 +16,7 @@ PWA zum Zählen verschiedener Pflanzen, Ziel 30 pro Woche, Montag bis Sonntag. R
 - `src/daten/serie.ts`: beste Woche und Wochenserie. Anzeige in `src/komponenten/Serienstand.tsx`
 - `src/daten/abzeichen.ts`: Liste der Abzeichen mit Bedingung und Bild, dazu der Vergleich vor und nach dem Eintragen. Ein neues Abzeichen braucht nur einen Eintrag dort und einen Fall im Test. Gezeichnet in `src/komponenten/AbzeichenBild.tsx`
 - `src/daten/einstellungen.ts`: wie viele Wochen der Verlauf zeigt. Liegt im `localStorage`, weil es nur die Anzeige betrifft. Auswahl in `src/komponenten/VerlaufEinstellung.tsx` auf der Seite „Infos“
+- `src/daten/sicherung.ts`: Sicherung als JSON erstellen, prüfen, wiederherstellen (ersetzt alles). Neue Tabellen dort ergänzen, ein Test achtet darauf
 - `src/daten/db.ts`: Datenbank. Änderungen an Tabellen immer als neue `version()`, sonst gehen Daten auf den Handys verloren
 - `src/daten/kalender.ts`: Tage als Text „2026-12-30“, gerechnet in UTC
 - `src/seiten/WocheSeite.tsx`: Hauptansicht, unter `/woche/:montag` auch für frühere Wochen
@@ -31,6 +32,7 @@ PWA zum Zählen verschiedener Pflanzen, Ziel 30 pro Woche, Montag bis Sonntag. R
 - Abzeichen nennen die Woche, in der sie zum ersten Mal erreicht waren. Offene sind eingeklappt, ohne Prozentwerte und ohne „dir fehlen noch …“.
 - Der Hinweis auf ein neues Abzeichen kommt nur direkt nach einem Strich, nie beim Öffnen, nie beim Zurücknehmen und nie, wenn ein Abzeichen verschwindet.
 - „Neuland“ vergleicht mit allen früheren Wochen, ein Nachtrag kann es also verschieben oder zurücknehmen.
+- Wiederherstellen ersetzt alles, statt zusammenzuführen. Die Einstellung für den Verlauf ist nicht in der Sicherung, und es gibt keine Erinnerung ans Sichern.
 - Serien und Abzeichen werden aus den Einträgen berechnet und nie gespeichert, damit Nachträge sofort wirken.
 
 ## Prüfen
@@ -40,4 +42,5 @@ Vor jedem Commit: `npm test` und `npm run build`. Ein Push auf `main` veröffent
 ## Stand (31.12.2026)
 
 - Nachtragen in früheren Wochen, Wochenserie, Abzeichen und Einstellung für den Verlauf: gebaut, Vorbild war die Ballaststoff-App.
+- In Arbeit: Sicherung. Fertig sind Erstellen, Prüfen und Ersetzen der Daten, es fehlt die Bedienung unter „Infos“.
 - Offen: im Alltag ausprobieren und die Abzeichen eventuell anpassen.
