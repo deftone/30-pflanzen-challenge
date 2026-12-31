@@ -59,6 +59,13 @@ describe('Nachtragen', () => {
     await schalteUm('2026-12-07', pflanze('apfel'), d)
     expect((await ladeVerlauf('2026-12-30', d)).map((w) => [w.montag, w.eintraege.length])).toEqual([['2026-12-21', 0], ['2026-12-07', 1]])
   })
+  it('zeigt höchstens zwei vergangene Wochen und behält die älteren', async () => {
+    for (const montag of ['2026-12-21', '2026-12-14', '2026-12-07', '2026-11-30']) await schalteUm(montag, pflanze('apfel'), d)
+    expect((await ladeVerlauf('2026-12-30', d)).map((w) => w.montag)).toEqual(['2026-12-21', '2026-12-14'])
+    // Eine leere letzte Woche zählt mit.
+    expect((await ladeVerlauf('2027-01-06', d)).map((w) => w.montag)).toEqual(['2026-12-28', '2026-12-21'])
+    expect(await d.eintraege.count()).toBe(4)
+  })
   it('öffnet nur Montage vor der laufenden Woche', () => {
     expect(istFruehereWoche('2026-12-21', '2027-01-03')).toBe(true)
     for (const wert of ['2026-12-28', '2027-01-04', '2026-12-22', '2026-02-30', 'quatsch', '', undefined]) expect(istFruehereWoche(wert, '2027-01-03')).toBe(false)

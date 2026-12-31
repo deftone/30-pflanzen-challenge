@@ -25,6 +25,7 @@ PWA zum Zählen verschiedener Pflanzen, Ziel 30 pro Woche, Montag bis Sonntag. R
 - Die letzte Woche steht immer im Verlauf, damit sie sich nachtragen lässt. Ältere leere Wochen erscheinen dort nicht.
 - Entfernte eigene Pflanzen bleiben in früheren Wochen sichtbar und abwählbar.
 - Eine Woche zählt ab 30 Pflanzen für die Serie. Die laufende Woche kann sie nur verlängern, nie beenden. Angezeigt wird sie erst ab 2 Wochen, ihr Ende wird nicht gemeldet.
+- Der Verlauf zeigt höchstens zwei vergangene Wochen (`WOCHEN_IM_VERLAUF`), die leere letzte Woche zählt mit. Ältere Wochen bleiben gespeichert und zählen für Serie und Abzeichen.
 - Reihenfolge im Verlauf: Serie, letzte Woche, Abzeichen, frühere Wochen. Die Abzeichen sind nur ein Extra und dürfen das Nachtragen nicht verdrängen.
 - Abzeichen nennen die Woche, in der sie zum ersten Mal erreicht waren. Offene sind eingeklappt, ohne Prozentwerte und ohne „dir fehlen noch …“.
 - Der Hinweis auf ein neues Abzeichen kommt nur direkt nach einem Strich, nie beim Öffnen, nie beim Zurücknehmen und nie, wenn ein Abzeichen verschwindet.

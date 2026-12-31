@@ -32,7 +32,7 @@ export function VerlaufSeite() {
 
       {frueher.length > 0 && (
         <>
-          <h2>Frühere Wochen</h2>
+          <h2>{frueher.length === 1 ? 'Frühere Woche' : 'Frühere Wochen'}</h2>
           {frueher.map((w) => <AlteWocheZeile key={w.montag} woche={w} />)}
         </>
       )}
