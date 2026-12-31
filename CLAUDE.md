@@ -43,5 +43,5 @@ Vor jedem Commit: `npm test` und `npm run build`. Ein Push auf `main` veröffent
 ## Stand (31.12.2026)
 
 - Nachtragen in früheren Wochen, Wochenserie, Abzeichen und Einstellung für den Verlauf: gebaut, Vorbild war die Ballaststoff-App.
-- Sicherung und Wiederherstellen unter „Infos“: gebaut, im Browser geprüft, noch nicht auf einem echten Handy.
+- Sicherung und Wiederherstellen unter „Infos“: fertig und veröffentlicht, auf Android erprobt (31.12.2026). Auf iPhone und iPad noch nicht.
 - Offen: im Alltag ausprobieren und die Abzeichen eventuell anpassen.
