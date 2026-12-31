@@ -5,7 +5,7 @@ import { UpdateHinweis } from './komponenten/UpdateHinweis'
 import { EigeneSeite } from './seiten/EigeneSeite'
 import { RegelnSeite } from './seiten/RegelnSeite'
 import { VerlaufSeite } from './seiten/VerlaufSeite'
-import { WocheSeite } from './seiten/WocheSeite'
+import { FruehereWocheSeite, WocheSeite } from './seiten/WocheSeite'
 
 const BEREICHE: { pfad: string; name: string; symbol: SymbolName }[] = [
   { pfad: '/', name: 'Woche', symbol: 'woche' },
@@ -21,6 +21,7 @@ export function App() {
         <DatenbankHinweis />
         <Routes>
           <Route path="/" element={<WocheSeite />} />
+          <Route path="/woche/:montag" element={<FruehereWocheSeite />} />
           <Route path="/verlauf" element={<VerlaufSeite />} />
           <Route path="/eigene" element={<EigeneSeite />} />
           <Route path="/regeln" element={<RegelnSeite />} />

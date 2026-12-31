@@ -30,7 +30,8 @@ p { margin: 0 0 1rem; }
 small { font-size: 1rem; color: var(--leise); }
 .symbol { flex: none; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 
-button { font: inherit; font-weight: 650; min-height: 3.5rem; padding: .5rem 1.25rem; border: 2px solid transparent; border-radius: .75rem; background: var(--aubergine); color: var(--auf-aubergine); cursor: pointer; touch-action: manipulation; }
+button, .knopf { font: inherit; font-weight: 650; min-height: 3.5rem; padding: .5rem 1.25rem; border: 2px solid transparent; border-radius: .75rem; background: var(--aubergine); color: var(--auf-aubergine); cursor: pointer; touch-action: manipulation; }
+.knopf { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .zweit { background: transparent; color: var(--text); border-color: var(--linie); }
 .breit { width: 100%; }
 .knopfzeile { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -41,6 +42,9 @@ button { font: inherit; font-weight: 650; min-height: 3.5rem; padding: .5rem 1.2
 .tafel { margin: calc(-1rem - env(safe-area-inset-top)) -1.25rem 0; padding: calc(1.25rem + env(safe-area-inset-top)) 1.25rem 1.25rem; background: var(--tafel); color: #ffffff; }
 .tafel p { margin: 0; }
 .tafel h1 { margin: .1rem 0 1rem; font-size: min(3.4rem, 17vw); font-weight: 750; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tafel .wochenname { font-size: 1.4rem; font-weight: 700; }
+.zurueck { margin: .5rem 0 0; }
+.zurueck a { display: inline-flex; align-items: center; min-height: 3rem; color: var(--aubergine); font-weight: 650; }
 .strichliste { display: grid; grid-template-columns: repeat(6, 1fr); gap: .75rem; }
 .tafel .strichliste { margin-bottom: 1rem; }
 .strichliste path { fill: none; stroke-width: 5.5; stroke-linecap: round; }
@@ -86,6 +90,9 @@ dialog h2 { margin-top: 0; }
 
 .alteWoche { border-top: 1px solid var(--linie); }
 .alteWoche summary { display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; padding: 1rem 0; cursor: pointer; }
+.alteWoche.leer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: 1rem 0; }
+.alteWoche > .knopf { margin-bottom: 1.25rem; }
+.alteWoche.leer > .knopf { margin-bottom: 0; }
 .alteWoche .strichliste { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, 2.2rem); }
 .alteWoche dl { margin: 0 0 1rem; }
 .alteWoche dt { margin-top: .5rem; font-weight: 650; color: var(--k); }

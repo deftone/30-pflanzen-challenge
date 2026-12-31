@@ -1,26 +1,43 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useParams } from 'react-router'
 import { PflanzeDialog } from '../komponenten/PflanzeDialog'
 import { Strichliste } from '../komponenten/Strichliste'
 import { Symbol } from '../komponenten/Symbol'
 import { useHeute } from '../komponenten/useHeute'
-import { db } from '../daten/db'
-import { formatiereTag, montagVon, plusTage } from '../daten/kalender'
+import { db, type Eintrag } from '../daten/db'
+import { formatiereTag, istFruehereWoche, montagVon, plusTage, type Tag } from '../daten/kalender'
 import { KATEGORIEN, suche, warumNicht, type Pflanze } from '../daten/katalog'
-import { allePflanzen, ladeWoche, schalteUm, ZIEL, zuspruch } from '../daten/woche'
+import { allePflanzen, ladeWoche, mitEingetragenen, schalteUm, ZIEL, zuspruch } from '../daten/woche'
 
 const TAG_UND_MONAT = { day: 'numeric', month: 'long' } as const
 
 export function WocheSeite() {
   const montag = montagVon(useHeute())
-  const eintraege = useLiveQuery(async () => ({ montag, liste: await ladeWoche(montag) }), [montag])
+  // Der Schlüssel setzt beim Wochenwechsel alles zurück, auch einen noch offenen Dialog.
+  return <Wochenansicht key={montag} montag={montag} dieseWoche={montag} />
+}
+
+/** Eine frühere Woche aus dem Verlauf, zum Ansehen und Nachtragen. */
+export function FruehereWocheSeite() {
+  const { montag } = useParams()
+  const heute = useHeute()
+  if (!istFruehereWoche(montag, heute)) return <Navigate to="/" replace />
+  return <Wochenansicht key={montag} montag={montag} dieseWoche={montagVon(heute)} />
+}
+
+function Wochenansicht({ montag, dieseWoche }: { montag: Tag; dieseWoche: Tag }) {
+  const istFrueher = montag < dieseWoche
+  const striche = useLiveQuery(() => ladeWoche(montag), [montag])
   const eigene = useLiveQuery(() => db.eigene.toArray())
   const [text, setText] = useState('')
+  // Gerade zurückgenommene Striche. So bleibt auch eine entfernte eigene Pflanze stehen, falls es ein Versehen war.
+  const [zurueckgenommen, setZurueckgenommen] = useState<Eintrag[]>([])
   const [dialogOffen, setDialogOffen] = useState(false)
   const [kopfSichtbar, setKopfSichtbar] = useState(true)
   const stand = useRef<HTMLHeadingElement>(null)
   const eingabe = useRef<HTMLInputElement>(null)
-  const geladen = eintraege?.montag === montag && eigene !== undefined
+  const geladen = striche !== undefined && eigene !== undefined
 
   useEffect(() => {
     if (!stand.current) return
@@ -29,14 +46,18 @@ export function WocheSeite() {
     return () => waechter.disconnect()
   }, [geladen])
 
-  if (!geladen) return null
+  if (!striche || !eigene) return null
 
-  const striche = eintraege.liste
   const gegessen = new Set(striche.map((e) => e.pflanzeId))
-  const pflanzen = allePflanzen(eigene)
+  const pflanzen = mitEingetragenen(allePflanzen(eigene), [...striche, ...zurueckgenommen.filter((e) => !gegessen.has(e.pflanzeId))])
   const treffer = suche(text, pflanzen)
   const gesucht = text.trim()
-  const trage = (pflanze: Pick<Pflanze, 'id' | 'name' | 'kategorie'>) => schalteUm(montag, pflanze)
+
+  async function trage(pflanze: Pick<Pflanze, 'id' | 'name' | 'kategorie'>) {
+    const strich = striche?.find((e) => e.pflanzeId === pflanze.id)
+    if (strich) setZurueckgenommen((bisher) => [...bisher.filter((e) => e.id !== strich.id), strich])
+    await schalteUm(montag, pflanze)
+  }
 
   function springeZu(id: string) {
     setText('')
@@ -47,11 +68,14 @@ export function WocheSeite() {
   return (
     <>
       <section className="tafel">
-        <p>{formatiereTag(montag, TAG_UND_MONAT)} bis {formatiereTag(plusTage(montag, 6), TAG_UND_MONAT)}</p>
+        {istFrueher && <p className="wochenname">{montag === plusTage(dieseWoche, -7) ? 'Letzte Woche' : 'Frühere Woche'}</p>}
+        <p>{formatiereTag(montag, TAG_UND_MONAT)} bis {formatiereTag(plusTage(montag, 6), istFrueher ? { ...TAG_UND_MONAT, year: 'numeric' } : TAG_UND_MONAT)}</p>
         <h1 ref={stand} aria-live="polite">{striche.length} von {ZIEL}</h1>
         <Strichliste kategorien={striche.map((e) => e.kategorie)} ziel={ZIEL} />
-        <p>{zuspruch(striche.length)}</p>
+        <p>{zuspruch(striche.length, istFrueher)}</p>
       </section>
+
+      {istFrueher && <p className="zurueck"><Link to="/verlauf">Zurück zum Verlauf</Link></p>}
 
       <div className="suchleiste">
         <div className="suchzeile">

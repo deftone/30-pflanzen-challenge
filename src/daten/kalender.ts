@@ -27,6 +27,11 @@ export function montagVon(tag: Tag): Tag {
   return plusTage(tag, -((new Date(alsZeit(tag)).getUTCDay() + 6) % 7))
 }
 
+/** Wahr, wenn der Wert ein Montag vor der laufenden Woche ist. Prüft die Adresse einer früheren Woche. */
+export function istFruehereWoche(wert: unknown, aktuellerTag: Tag): wert is Tag {
+  return istTag(wert) && montagVon(wert) === wert && wert < montagVon(aktuellerTag)
+}
+
 export function tageAb(tag: Tag, anzahl: number): Tag[] {
   return Array.from({ length: anzahl }, (_, i) => plusTage(tag, i))
 }

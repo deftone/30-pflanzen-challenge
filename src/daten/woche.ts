@@ -1,5 +1,5 @@
 import { db, type AppDatenbank, type EigenePflanze, type Eintrag } from './db'
-import { montagVon, type Tag } from './kalender'
+import { montagVon, plusTage, type Tag } from './kalender'
 import { findeGleiche, KATALOG, vereinfache, warumNicht, type KategorieId, type Pflanze } from './katalog'
 
 export const ZIEL = 30
@@ -8,6 +8,16 @@ const eintragId = (woche: Tag, pflanzeId: string) => `${woche}|${pflanzeId}`
 
 export function allePflanzen(eigene: EigenePflanze[]): Pflanze[] {
   return [...KATALOG, ...eigene.map((p) => ({ ...p, auch: [] }))].sort((a, b) => a.name.localeCompare(b.name, 'de'))
+}
+
+/**
+ * Ergänzt Pflanzen, die in der Woche einen Strich haben, aber nicht mehr in der Liste stehen, etwa entfernte eigene.
+ * Sonst wäre ihr Strich zu sehen, ließe sich aber nicht zurücknehmen.
+ */
+export function mitEingetragenen(pflanzen: Pflanze[], eintraege: Pick<Eintrag, 'pflanzeId' | 'name' | 'kategorie'>[]): Pflanze[] {
+  const bekannt = new Set(pflanzen.map((p) => p.id))
+  const fehlende = eintraege.filter((e) => !bekannt.has(e.pflanzeId)).map((e) => ({ id: e.pflanzeId, name: e.name, kategorie: e.kategorie, auch: [] }))
+  return fehlende.length === 0 ? pflanzen : [...pflanzen, ...fehlende].sort((a, b) => a.name.localeCompare(b.name, 'de'))
 }
 
 /** Die Striche einer Woche in der Reihenfolge, in der sie gemacht wurden. */
@@ -54,15 +64,16 @@ export interface AlteWoche {
   eintraege: Eintrag[]
 }
 
-/** Alle früheren Wochen mit mindestens einem Strich, die neueste zuerst. */
+/** Alle früheren Wochen mit mindestens einem Strich, die neueste zuerst. Die letzte Woche ist zum Nachtragen immer dabei. */
 export async function ladeVerlauf(tag: Tag, d: AppDatenbank = db): Promise<AlteWoche[]> {
   const alle = await d.eintraege.where('woche').below(montagVon(tag)).sortBy('zeit')
-  const wochen = new Map<Tag, Eintrag[]>()
+  const wochen = new Map<Tag, Eintrag[]>([[plusTage(montagVon(tag), -7), []]])
   for (const e of alle) wochen.set(e.woche, [...(wochen.get(e.woche) ?? []), e])
   return [...wochen].map(([montag, eintraege]) => ({ montag, eintraege })).sort((a, b) => b.montag.localeCompare(a.montag))
 }
 
-export function zuspruch(anzahl: number): string {
+export function zuspruch(anzahl: number, fruehereWoche = false): string {
+  if (anzahl === 0 && fruehereWoche) return 'Weißt du noch, was du gegessen hast? Tippe es einfach an.'
   if (anzahl === 0) return 'Eine neue Woche. Tippe an, was du gegessen hast.'
   if (anzahl < 10) return 'Ein guter Anfang.'
   if (anzahl < 20) return 'Schon richtig bunt.'

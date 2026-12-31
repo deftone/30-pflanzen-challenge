@@ -1,8 +1,9 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AppDatenbank } from './db'
+import { istFruehereWoche } from './kalender'
 import { findeGleiche, KATALOG, KATEGORIEN, suche, warumNicht } from './katalog'
-import { allePflanzen, entferneEigene, ladeVerlauf, ladeWoche, legeAn, pruefeNeue, schalteUm } from './woche'
+import { allePflanzen, entferneEigene, ladeVerlauf, ladeWoche, legeAn, mitEingetragenen, pruefeNeue, schalteUm, zuspruch } from './woche'
 
 const pflanze = (id: string) => KATALOG.find((p) => p.id === id)!
 const namen = (text: string) => suche(text, KATALOG).map((p) => p.name)
@@ -39,10 +40,43 @@ describe('Woche', () => {
   })
   it('beginnt am Montag leer und legt die alte Woche in den Verlauf', async () => {
     await schalteUm('2027-01-03', pflanze('apfel'), d)
-    expect(await ladeVerlauf('2027-01-03', d)).toEqual([])
+    expect(await ladeVerlauf('2027-01-03', d)).toEqual([{ montag: '2026-12-21', eintraege: [] }])
     expect(await ladeWoche('2027-01-04', d)).toEqual([])
     await schalteUm('2027-01-04', pflanze('apfel'), d)
     expect((await ladeVerlauf('2027-01-12', d)).map((w) => [w.montag, w.eintraege.length])).toEqual([['2027-01-04', 1], ['2026-12-28', 1]])
+  })
+})
+
+describe('Nachtragen', () => {
+  it('ändert nur die frühere Woche, auch über den Jahreswechsel', async () => {
+    await schalteUm('2027-01-05', pflanze('apfel'), d)
+    await schalteUm('2026-12-28', pflanze('apfel'), d)
+    await schalteUm('2026-12-28', pflanze('birne'), d)
+    expect((await ladeWoche('2027-01-05', d)).map((e) => e.name)).toEqual(['Apfel'])
+    expect((await ladeVerlauf('2027-01-05', d)).map((w) => [w.montag, w.eintraege.map((e) => e.name)])).toEqual([['2026-12-28', ['Apfel', 'Birne']]])
+  })
+  it('bietet die letzte Woche immer an, auch wenn sie leer ist', async () => {
+    await schalteUm('2026-12-07', pflanze('apfel'), d)
+    expect((await ladeVerlauf('2026-12-30', d)).map((w) => [w.montag, w.eintraege.length])).toEqual([['2026-12-21', 0], ['2026-12-07', 1]])
+  })
+  it('öffnet nur Montage vor der laufenden Woche', () => {
+    expect(istFruehereWoche('2026-12-21', '2027-01-03')).toBe(true)
+    for (const wert of ['2026-12-28', '2027-01-04', '2026-12-22', '2026-02-30', 'quatsch', '', undefined]) expect(istFruehereWoche(wert, '2027-01-03')).toBe(false)
+  })
+  it('begrüßt eine leere frühere Woche nicht als neue Woche', () => {
+    expect(zuspruch(0)).toContain('neue Woche')
+    expect(zuspruch(0, true)).not.toContain('neue Woche')
+  })
+  it('zeigt entfernte eigene Pflanzen dort, wo sie einen Strich haben', async () => {
+    const p = await legeAn('Löwenzahn', 'kraeuter', d)
+    await schalteUm('2026-12-21', p, d)
+    await entferneEigene(p.id, '2026-12-30', d)
+    const liste = allePflanzen(await d.eigene.toArray())
+    expect(mitEingetragenen(liste, await ladeWoche('2026-12-30', d))).toEqual(liste)
+    const ergaenzt = mitEingetragenen(liste, await ladeWoche('2026-12-21', d))
+    expect(ergaenzt).toHaveLength(liste.length + 1)
+    await schalteUm('2026-12-21', ergaenzt.find((x) => x.name === 'Löwenzahn')!, d)
+    expect(await ladeWoche('2026-12-21', d)).toEqual([])
   })
 })
 
