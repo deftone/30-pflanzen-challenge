@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
+import { AbzeichenBereich } from '../komponenten/AbzeichenBereich'
 import { Serienstand } from '../komponenten/Serienstand'
 import { Strichliste } from '../komponenten/Strichliste'
 import { useHeute } from '../komponenten/useHeute'
@@ -15,19 +16,26 @@ export function VerlaufSeite() {
   // Erst zeigen, wenn beides da ist, sonst springt die Seite.
   if (!alle || !wochen) return null
 
+  // Die letzte Woche ist immer dabei und steht vorn.
+  const [letzte, ...frueher] = wochen
+
   return (
     <>
       <h1>Verlauf</h1>
       <Serienstand eintraege={alle} heute={montag} />
-      {wochen.every((w) => w.eintraege.length === 0) && <p>Hier stehen deine früheren Wochen. Die laufende Woche kommt am Montag dazu.</p>}
-      {wochen.map((w) => w.eintraege.length === 0
-        ? (
-          <div key={w.montag} className="alteWoche leer">
-            <span>{zeitraum(w.montag)}</span>
-            <Link className="knopf zweit" to={`/woche/${w.montag}`}>Nachtragen</Link>
-          </div>
-        )
-        : <AlteWocheZeile key={w.montag} woche={w} />)}
+
+      {/* Über den Abzeichen, damit sich die letzte Woche ohne Scrollen nachtragen lässt. */}
+      <h2>Letzte Woche</h2>
+      {letzte && <AlteWocheZeile woche={letzte} />}
+
+      <AbzeichenBereich eintraege={alle} />
+
+      {frueher.length > 0 && (
+        <>
+          <h2>Frühere Wochen</h2>
+          {frueher.map((w) => <AlteWocheZeile key={w.montag} woche={w} />)}
+        </>
+      )}
     </>
   )
 }
@@ -37,6 +45,12 @@ function zeitraum(montag: Tag): string {
 }
 
 function AlteWocheZeile({ woche: { montag, eintraege } }: { woche: AlteWoche }) {
+  if (eintraege.length === 0) return (
+    <div className="alteWoche leer">
+      <span>{zeitraum(montag)}</span>
+      <Link className="knopf zweit" to={`/woche/${montag}`}>Nachtragen</Link>
+    </div>
+  )
   return (
     <details className="alteWoche">
       <summary>

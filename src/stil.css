@@ -101,6 +101,21 @@ dialog h2 { margin-top: 0; }
 .alteWoche dt { margin-top: .5rem; font-weight: 650; color: var(--k); }
 .alteWoche dd { margin: 0; }
 
+.abzeichen { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 1rem; }
+.abzeichen li { display: flex; align-items: center; gap: 1rem; line-height: 1.3; }
+.abzeichen small { display: block; line-height: 1.35; }
+/* Offene Abzeichen sind dünn und gestrichelt, erreichte kräftig und in den Farben der Kategorien. */
+.abzeichenbild { flex: none; width: 3.75rem; height: 3.75rem; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.abzeichenbild path { stroke: var(--leise); stroke-width: calc(var(--staerke) * .4); stroke-dasharray: calc(var(--staerke) * .8) calc(var(--staerke) * .9); }
+.abzeichenbild.erreicht path { stroke: var(--k, var(--leise)); stroke-width: var(--staerke); stroke-dasharray: none; }
+.offene { margin-top: 1rem; }
+.offene summary { min-height: 3rem; padding: .6rem 0; font-weight: 650; color: var(--aubergine); cursor: pointer; }
+.offene .abzeichen { padding: .5rem 0 1rem; }
+.abzeichenhinweis { position: sticky; bottom: calc(4.75rem + env(safe-area-inset-bottom)); z-index: 1; }
+.abzeichenhinweis > div { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; padding: .25rem .25rem .25rem 1rem; line-height: 1.3; background: var(--flaeche); border: 2px solid var(--aubergine); border-radius: .75rem; }
+.abzeichenhinweis span { flex: 1; }
+.abzeichenhinweis button { flex: none; width: 3rem; min-height: 3rem; padding: 0; display: grid; place-items: center; background: transparent; color: var(--text); }
+
 .eigene { list-style: none; margin: 0 0 1.5rem; padding: 0; }
 .eigene li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--linie); overflow-wrap: anywhere; }
 .eigene small { display: block; }

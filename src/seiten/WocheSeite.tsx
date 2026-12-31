@@ -1,10 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
+import { AbzeichenHinweis } from '../komponenten/AbzeichenHinweis'
 import { PflanzeDialog } from '../komponenten/PflanzeDialog'
 import { Strichliste } from '../komponenten/Strichliste'
 import { Symbol } from '../komponenten/Symbol'
 import { useHeute } from '../komponenten/useHeute'
+import { trageMitAbzeichen, type Abzeichen } from '../daten/abzeichen'
 import { db, type Eintrag } from '../daten/db'
 import { formatiereTag, istFruehereWoche, montagVon, plusTage, type Tag } from '../daten/kalender'
 import { KATEGORIEN, suche, warumNicht, type Pflanze } from '../daten/katalog'
@@ -33,6 +35,8 @@ function Wochenansicht({ montag, dieseWoche }: { montag: Tag; dieseWoche: Tag })
   const [text, setText] = useState('')
   // Gerade zurückgenommene Striche. So bleibt auch eine entfernte eigene Pflanze stehen, falls es ein Versehen war.
   const [zurueckgenommen, setZurueckgenommen] = useState<Eintrag[]>([])
+  const [neueAbzeichen, setNeueAbzeichen] = useState<Abzeichen[]>([])
+  const schliesseHinweis = useCallback(() => setNeueAbzeichen([]), [])
   const [dialogOffen, setDialogOffen] = useState(false)
   const [kopfSichtbar, setKopfSichtbar] = useState(true)
   const stand = useRef<HTMLHeadingElement>(null)
@@ -56,7 +60,9 @@ function Wochenansicht({ montag, dieseWoche }: { montag: Tag; dieseWoche: Tag })
   async function trage(pflanze: Pick<Pflanze, 'id' | 'name' | 'kategorie'>) {
     const strich = striche?.find((e) => e.pflanzeId === pflanze.id)
     if (strich) setZurueckgenommen((bisher) => [...bisher.filter((e) => e.id !== strich.id), strich])
-    await schalteUm(montag, pflanze)
+    const neue = await trageMitAbzeichen(() => schalteUm(montag, pflanze))
+    // Auch ein zurückgenommener Strich kann „Neuland“ in einer späteren Woche auslösen. Gelobt wird nur das Eintragen.
+    if (!strich && neue.length > 0) setNeueAbzeichen(neue)
   }
 
   function springeZu(id: string) {
@@ -124,6 +130,7 @@ function Wochenansicht({ montag, dieseWoche }: { montag: Tag; dieseWoche: Tag })
           )}
       </section>
 
+      <AbzeichenHinweis neue={neueAbzeichen} onSchliessen={schliesseHinweis} />
       {dialogOffen && (
         <PflanzeDialog vorschlag={treffer.length === 0 ? gesucht : ''} pflanzen={pflanzen} eintragen={trage}
           istEingetragen={(id) => gegessen.has(id)} onSchliessen={() => setDialogOffen(false)} />

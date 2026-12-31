@@ -1,7 +1,7 @@
 import type { KategorieId } from '../daten/katalog'
 
 // Vier Striche und ein Querstrich, leicht schief wie von Hand.
-const STRICHE = ['M7 5L6 45', 'M17 4L17.5 46', 'M28 5L27 44', 'M38 4L38.5 46', 'M1 37L44 12']
+export const STRICHE = ['M7 5L6 45', 'M17 4L17.5 46', 'M28 5L27 44', 'M38 4L38.5 46', 'M1 37L44 12']
 
 /** Striche in Fünferbündeln, jeder in der Farbe seiner Kategorie. Bis „ziel“ sind freie Plätze zu sehen. */
 export function Strichliste({ kategorien, ziel = 0 }: { kategorien: KategorieId[]; ziel?: number }) {
