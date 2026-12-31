@@ -1,3 +1,4 @@
+import { SicherungBereich } from '../komponenten/SicherungBereich'
 import { VerlaufEinstellung } from '../komponenten/VerlaufEinstellung'
 
 export function InfosSeite() {
@@ -24,6 +25,7 @@ export function InfosSeite() {
 
       <h2>Deine Daten</h2>
       <p>Alles bleibt auf diesem Gerät. Es gibt kein Konto und kein Tracking. Wenn du im Browser die Websitedaten löschst, sind auch deine Wochen gelöscht.</p>
+      <SicherungBereich />
 
       <h2>Auf den Startbildschirm</h2>
       <p>Android: Öffne in Chrome das Menü mit den drei Punkten und wähle „Zum Startbildschirm hinzufügen“.</p>
