@@ -1,18 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { AbzeichenBereich } from '../komponenten/AbzeichenBereich'
 import { Serienstand } from '../komponenten/Serienstand'
 import { Strichliste } from '../komponenten/Strichliste'
 import { useHeute } from '../komponenten/useHeute'
 import { db } from '../daten/db'
+import { ladeWochenImVerlauf } from '../daten/einstellungen'
 import { formatiereTag, montagVon, plusTage, type Tag } from '../daten/kalender'
 import { KATEGORIEN } from '../daten/katalog'
 import { ladeVerlauf, type AlteWoche } from '../daten/woche'
 
 export function VerlaufSeite() {
   const montag = montagVon(useHeute())
+  // Umgestellt wird unter „Infos“, beim Wechsel hierher wird neu gelesen.
+  const [anzahl] = useState(ladeWochenImVerlauf)
   const alle = useLiveQuery(() => db.eintraege.toArray())
-  const wochen = useLiveQuery(() => ladeVerlauf(montag), [montag])
+  const wochen = useLiveQuery(() => ladeVerlauf(montag, anzahl), [montag, anzahl])
   // Erst zeigen, wenn beides da ist, sonst springt die Seite.
   if (!alle || !wochen) return null
 

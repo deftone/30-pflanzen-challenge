@@ -1,4 +1,5 @@
 import { db, type AppDatenbank, type EigenePflanze, type Eintrag } from './db'
+import type { WochenImVerlauf } from './einstellungen'
 import { montagVon, plusTage, type Tag } from './kalender'
 import { findeGleiche, KATALOG, vereinfache, warumNicht, type KategorieId, type Pflanze } from './katalog'
 
@@ -64,16 +65,13 @@ export interface AlteWoche {
   eintraege: Eintrag[]
 }
 
-/** So viele vergangene Wochen zeigt der Verlauf. Ältere bleiben gespeichert und zählen für Serie und Abzeichen. */
-export const WOCHEN_IM_VERLAUF = 2
-
-/** Die neuesten früheren Wochen mit mindestens einem Strich, die neueste zuerst. Die letzte Woche ist zum Nachtragen immer dabei. */
-export async function ladeVerlauf(tag: Tag, d: AppDatenbank = db): Promise<AlteWoche[]> {
+/** Höchstens „anzahl“ frühere Wochen mit mindestens einem Strich, die neueste zuerst. Die letzte Woche ist zum Nachtragen immer dabei. */
+export async function ladeVerlauf(tag: Tag, anzahl: WochenImVerlauf, d: AppDatenbank = db): Promise<AlteWoche[]> {
   const alle = await d.eintraege.where('woche').below(montagVon(tag)).sortBy('zeit')
   const wochen = new Map<Tag, Eintrag[]>([[plusTage(montagVon(tag), -7), []]])
   for (const e of alle) wochen.set(e.woche, [...(wochen.get(e.woche) ?? []), e])
   return [...wochen].map(([montag, eintraege]) => ({ montag, eintraege }))
-    .sort((a, b) => b.montag.localeCompare(a.montag)).slice(0, WOCHEN_IM_VERLAUF)
+    .sort((a, b) => b.montag.localeCompare(a.montag)).slice(0, anzahl === 'alle' ? undefined : anzahl)
 }
 
 export function zuspruch(anzahl: number, fruehereWoche = false): string {

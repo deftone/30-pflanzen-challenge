@@ -40,10 +40,10 @@ describe('Woche', () => {
   })
   it('beginnt am Montag leer und legt die alte Woche in den Verlauf', async () => {
     await schalteUm('2027-01-03', pflanze('apfel'), d)
-    expect(await ladeVerlauf('2027-01-03', d)).toEqual([{ montag: '2026-12-21', eintraege: [] }])
+    expect(await ladeVerlauf('2027-01-03', 'alle', d)).toEqual([{ montag: '2026-12-21', eintraege: [] }])
     expect(await ladeWoche('2027-01-04', d)).toEqual([])
     await schalteUm('2027-01-04', pflanze('apfel'), d)
-    expect((await ladeVerlauf('2027-01-12', d)).map((w) => [w.montag, w.eintraege.length])).toEqual([['2027-01-04', 1], ['2026-12-28', 1]])
+    expect((await ladeVerlauf('2027-01-12', 'alle', d)).map((w) => [w.montag, w.eintraege.length])).toEqual([['2027-01-04', 1], ['2026-12-28', 1]])
   })
 })
 
@@ -53,18 +53,20 @@ describe('Nachtragen', () => {
     await schalteUm('2026-12-28', pflanze('apfel'), d)
     await schalteUm('2026-12-28', pflanze('birne'), d)
     expect((await ladeWoche('2027-01-05', d)).map((e) => e.name)).toEqual(['Apfel'])
-    expect((await ladeVerlauf('2027-01-05', d)).map((w) => [w.montag, w.eintraege.map((e) => e.name)])).toEqual([['2026-12-28', ['Apfel', 'Birne']]])
+    expect((await ladeVerlauf('2027-01-05', 'alle', d)).map((w) => [w.montag, w.eintraege.map((e) => e.name)])).toEqual([['2026-12-28', ['Apfel', 'Birne']]])
   })
   it('bietet die letzte Woche immer an, auch wenn sie leer ist', async () => {
     await schalteUm('2026-12-07', pflanze('apfel'), d)
-    expect((await ladeVerlauf('2026-12-30', d)).map((w) => [w.montag, w.eintraege.length])).toEqual([['2026-12-21', 0], ['2026-12-07', 1]])
+    expect((await ladeVerlauf('2026-12-30', 'alle', d)).map((w) => [w.montag, w.eintraege.length])).toEqual([['2026-12-21', 0], ['2026-12-07', 1]])
   })
-  it('zeigt höchstens zwei vergangene Wochen und behält die älteren', async () => {
-    for (const montag of ['2026-12-21', '2026-12-14', '2026-12-07', '2026-11-30']) await schalteUm(montag, pflanze('apfel'), d)
-    expect((await ladeVerlauf('2026-12-30', d)).map((w) => w.montag)).toEqual(['2026-12-21', '2026-12-14'])
+  it('zeigt nur so viele vergangene Wochen wie eingestellt und behält die älteren', async () => {
+    for (const montag of ['2026-12-21', '2026-12-14', '2026-12-07', '2026-11-30', '2026-11-23']) await schalteUm(montag, pflanze('apfel'), d)
+    expect((await ladeVerlauf('2026-12-30', 2, d)).map((w) => w.montag)).toEqual(['2026-12-21', '2026-12-14'])
     // Eine leere letzte Woche zählt mit.
-    expect((await ladeVerlauf('2027-01-06', d)).map((w) => w.montag)).toEqual(['2026-12-28', '2026-12-21'])
-    expect(await d.eintraege.count()).toBe(4)
+    expect((await ladeVerlauf('2027-01-06', 2, d)).map((w) => w.montag)).toEqual(['2026-12-28', '2026-12-21'])
+    expect(await ladeVerlauf('2026-12-30', 4, d)).toHaveLength(4)
+    expect(await ladeVerlauf('2026-12-30', 'alle', d)).toHaveLength(5)
+    expect(await d.eintraege.count()).toBe(5)
   })
   it('öffnet nur Montage vor der laufenden Woche', () => {
     expect(istFruehereWoche('2026-12-21', '2027-01-03')).toBe(true)
@@ -102,6 +104,6 @@ describe('Eigene Pflanzen', () => {
     await schalteUm('2026-12-28', p, d)
     await entferneEigene(p.id, '2026-12-30', d)
     expect(await ladeWoche('2026-12-30', d)).toEqual([])
-    expect((await ladeVerlauf('2026-12-30', d))[0]?.eintraege[0]?.name).toBe('Löwenzahn')
+    expect((await ladeVerlauf('2026-12-30', 'alle', d))[0]?.eintraege[0]?.name).toBe('Löwenzahn')
   })
 })

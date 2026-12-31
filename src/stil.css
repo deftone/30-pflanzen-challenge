@@ -82,7 +82,7 @@ input:not([type='radio']) { font: inherit; width: 100%; min-width: 0; min-height
 fieldset { margin: 0 0 1rem; padding: 0; border: 0; }
 legend { padding: 0; }
 .wahl { display: flex; align-items: center; gap: .75rem; min-height: 3rem; }
-.wahl input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--k); }
+.wahl input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--k, var(--aubergine)); }
 .meldung { font-weight: 650; }
 dialog { width: min(26rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; color: var(--text); background: var(--flaeche); border: 1px solid var(--linie); border-radius: 1rem; }
 dialog::backdrop { background: rgb(0 0 0 / .5); }

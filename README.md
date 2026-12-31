@@ -29,6 +29,7 @@ Einmalig nötig: im Repository unter Settings, Pages als Source „GitHub Action
 - `src/daten/woche.ts`: Striche, Wochenwechsel, Verlauf, eigene Pflanzen
 - `src/daten/serie.ts`: beste Woche und Wochenserie
 - `src/daten/abzeichen.ts`: Abzeichen mit Bedingung und Bild
+- `src/daten/einstellungen.ts`: Einstellungen, gespeichert im `localStorage`
 - `src/daten/db.ts`: Datenbank (IndexedDB mit Dexie)
 - `src/seiten`: die vier Seiten
 - `src/stil.css`: Farben und Schrift

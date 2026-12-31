@@ -1,4 +1,6 @@
-export function RegelnSeite() {
+import { VerlaufEinstellung } from '../komponenten/VerlaufEinstellung'
+
+export function InfosSeite() {
   return (
     <>
       <h1>So wird gezählt</h1>
@@ -16,6 +18,9 @@ export function RegelnSeite() {
         <li>Marmelade</li>
         <li>Pflanzendrinks</li>
       </ul>
+
+      <h2>Verlauf</h2>
+      <VerlaufEinstellung />
 
       <h2>Deine Daten</h2>
       <p>Alles bleibt auf diesem Gerät. Es gibt kein Konto und kein Tracking. Wenn du im Browser die Websitedaten löschst, sind auch deine Wochen gelöscht.</p>
