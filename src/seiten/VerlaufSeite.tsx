@@ -6,15 +6,16 @@ import { Serienstand } from '../komponenten/Serienstand'
 import { Strichliste } from '../komponenten/Strichliste'
 import { useHeute } from '../komponenten/useHeute'
 import { db } from '../daten/db'
-import { ladeWochenImVerlauf } from '../daten/einstellungen'
+import { ladeAbzeichenSichtbar, ladeWochenImVerlauf } from '../daten/einstellungen'
 import { formatiereTag, montagVon, plusTage, type Tag } from '../daten/kalender'
 import { KATEGORIEN } from '../daten/katalog'
 import { ladeVerlauf, type AlteWoche } from '../daten/woche'
 
 export function VerlaufSeite() {
   const montag = montagVon(useHeute())
-  // Umgestellt wird unter „Infos“, beim Wechsel hierher wird neu gelesen.
+  // Umgestellt wird in den Einstellungen, beim Wechsel hierher wird neu gelesen.
   const [anzahl] = useState(ladeWochenImVerlauf)
+  const [abzeichenSichtbar] = useState(ladeAbzeichenSichtbar)
   const alle = useLiveQuery(() => db.eintraege.toArray())
   const wochen = useLiveQuery(() => ladeVerlauf(montag, anzahl), [montag, anzahl])
   // Erst zeigen, wenn beides da ist, sonst springt die Seite.
@@ -32,7 +33,7 @@ export function VerlaufSeite() {
       <h2>Letzte Woche</h2>
       {letzte && <AlteWocheZeile woche={letzte} />}
 
-      <AbzeichenBereich eintraege={alle} />
+      {abzeichenSichtbar && <AbzeichenBereich eintraege={alle} />}
 
       {frueher.length > 0 && (
         <>

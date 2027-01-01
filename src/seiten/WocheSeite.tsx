@@ -8,6 +8,7 @@ import { Symbol } from '../komponenten/Symbol'
 import { useHeute } from '../komponenten/useHeute'
 import { trageMitAbzeichen, type Abzeichen } from '../daten/abzeichen'
 import { db, type Eintrag } from '../daten/db'
+import { ladeAbzeichenSichtbar } from '../daten/einstellungen'
 import { formatiereTag, istFruehereWoche, montagVon, plusTage, type Tag } from '../daten/kalender'
 import { KATEGORIEN, suche, warumNicht, type Pflanze } from '../daten/katalog'
 import { allePflanzen, ladeWoche, mitEingetragenen, schalteUm, ZIEL, zuspruch } from '../daten/woche'
@@ -35,6 +36,7 @@ function Wochenansicht({ montag, dieseWoche }: { montag: Tag; dieseWoche: Tag })
   const [text, setText] = useState('')
   // Gerade zurückgenommene Striche. So bleibt auch eine entfernte eigene Pflanze stehen, falls es ein Versehen war.
   const [zurueckgenommen, setZurueckgenommen] = useState<Eintrag[]>([])
+  const [abzeichenSichtbar] = useState(ladeAbzeichenSichtbar)
   const [neueAbzeichen, setNeueAbzeichen] = useState<Abzeichen[]>([])
   const schliesseHinweis = useCallback(() => setNeueAbzeichen([]), [])
   const [dialogOffen, setDialogOffen] = useState(false)
@@ -62,7 +64,7 @@ function Wochenansicht({ montag, dieseWoche }: { montag: Tag; dieseWoche: Tag })
     if (strich) setZurueckgenommen((bisher) => [...bisher.filter((e) => e.id !== strich.id), strich])
     const neue = await trageMitAbzeichen(() => schalteUm(montag, pflanze))
     // Auch ein zurückgenommener Strich kann „Neuland“ in einer späteren Woche auslösen. Gelobt wird nur das Eintragen.
-    if (!strich && neue.length > 0) setNeueAbzeichen(neue)
+    if (abzeichenSichtbar && !strich && neue.length > 0) setNeueAbzeichen(neue)
   }
 
   function springeZu(id: string) {

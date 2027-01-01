@@ -33,5 +33,5 @@ Einmalig nötig: im Repository unter Settings, Pages als Source „GitHub Action
 - `src/daten/sicherung.ts`: Sicherung erstellen, prüfen und wiederherstellen
 - `src/daten/datei.ts`: Datei herausgeben, als Download oder über das Teilen-Menü
 - `src/daten/db.ts`: Datenbank (IndexedDB mit Dexie)
-- `src/seiten`: die vier Seiten
+- `src/seiten`: die Seiten
 - `src/stil.css`: Farben und Schrift

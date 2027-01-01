@@ -23,7 +23,7 @@ export function VerlaufEinstellung() {
         ))}
       </fieldset>
       {fehler && <p className="meldung" role="alert">Das Speichern hat nicht geklappt. Vielleicht blockiert dein Browser Websitedaten.</p>}
-      <p>Ältere Wochen bleiben gespeichert und zählen weiter für Serie und Abzeichen.</p>
+      <p>Ältere Wochen bleiben gespeichert und zählen weiter mit.</p>
     </>
   )
 }
